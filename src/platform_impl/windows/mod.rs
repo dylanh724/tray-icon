@@ -103,7 +103,7 @@ pub struct MenuRequest {
 impl TrayIcon {
     pub fn new(id: TrayIconId, mut attrs: TrayIconAttributes) -> crate::Result<Self> {
         let internal_id = COUNTER.next();
-        let guid = attrs.guid.map(GUID::from_u128);
+        let guid = crate::effective_guid(attrs.guid).map(GUID::from_u128);
         let icon = match (attrs.icon.take(), attrs.native_icon.take()) {
             (Some(icon), _) => Some(IconType::Custom(icon)),
             (None, icon) => icon.map(IconType::Native),

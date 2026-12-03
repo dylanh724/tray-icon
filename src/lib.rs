@@ -167,6 +167,24 @@ pub use muda::NativeIcon;
 
 static COUNTER: Counter = Counter::new();
 
+/// Process-wide fallback for [`TrayIconAttributes::guid`]. **Windows only**.
+static DEFAULT_GUID: std::sync::OnceLock<u128> = std::sync::OnceLock::new();
+
+/// Set a GUID applied to every tray icon created without an explicit
+/// [`TrayIconAttributes::guid`]. Intended for wrappers (eg tauri) that do not
+/// yet expose the attribute; only meaningful when the process creates a
+/// single tray icon. Subsequent calls are ignored. **Windows only**.
+pub fn set_default_guid(guid: u128) {
+    let _ = DEFAULT_GUID.set(guid);
+}
+
+/// Resolve the effective GUID for a new icon: explicit attribute, else the
+/// process default.
+#[allow(dead_code)]
+pub(crate) fn effective_guid(explicit: Option<u128>) -> Option<u128> {
+    explicit.or_else(|| DEFAULT_GUID.get().copied())
+}
+
 /// Linux StatusNotifierItem status. The panel decides how to present each value.
 #[cfg(target_os = "linux")]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
